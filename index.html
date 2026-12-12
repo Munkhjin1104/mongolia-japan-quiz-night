@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="mn">
 <head>
@@ -16,7 +15,10 @@ main{max-width:950px;margin:auto;padding:22px}
 .screen{margin:12px auto 28px;text-align:center;background:#f0d9ff;color:#291333;padding:13px;border-radius:10px;font-weight:bold;max-width:520px}
 .legend{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;font-size:13px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px}
-.seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.seat-sections{display:flex;flex-direction:column;gap:24px}
+.front-row{display:grid;grid-template-columns:repeat(3,minmax(110px,175px));justify-content:center;gap:12px}
+.back-rows{display:flex;flex-direction:column;gap:12px}
+.seat-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .seat{border:0;border-radius:13px;min-height:85px;padding:10px 3px;font-weight:bold;cursor:pointer;background:#e64ca9;color:white;box-shadow:0 4px 12px #0005}
 .seat.pending{background:#e4a62b;color:#211;cursor:not-allowed}
 .seat.confirmed{background:#090909;color:white;cursor:not-allowed}
@@ -28,7 +30,11 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #80668e;backgr
 #details{display:none}
 #message{margin-top:15px;line-height:1.5}
 footer{text-align:center;padding:25px;color:#bbaac9;font-size:12px}
-@media(max-width:480px){.seats{gap:7px}.seat{min-height:72px;font-size:12px}}
+@media(max-width:480px){
+  .front-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .seat-row{gap:7px}
+  .seat{min-height:72px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -46,7 +52,7 @@ footer{text-align:center;padding:25px;color:#bbaac9;font-size:12px}
 <span><i class="dot" style="background:#090909;border:1px solid white"></i>Баталгаажсан</span>
 </div>
 <div class="screen">🎬 ДЭЛГЭЦ / SCREEN</div>
-<div class="seats" id="seats"></div>
+<div class="seat-sections" id="seats"></div>
 <p id="loading">Ширээнүүдийг ачаалж байна...</p>
 </section>
 
@@ -79,6 +85,51 @@ const continueBtn = document.getElementById("continueBtn");
 let selected = null;
 let bookingInProgress = false;
 
+function buildSeatButton(table) {
+  const b = document.createElement("button");
+  const status = String(table.status).toLowerCase();
+
+  b.className = "seat";
+
+  if (status === "pending") {
+    b.classList.add("pending");
+  } else if (status === "confirmed") {
+    b.classList.add("confirmed");
+  }
+
+  const label = document.createElement("span");
+  label.textContent = "ШИРЭЭ " + table.id;
+
+  const small = document.createElement("small");
+
+  if (status === "available") {
+    small.textContent = "СУЛ";
+  } else if (status === "pending") {
+    small.textContent = "ХҮЛЭЭГДЭЖ БУЙ";
+  } else if (status === "confirmed") {
+    small.textContent = "БАТАЛГААЖСАН";
+  } else {
+    small.textContent = "ЗАХИАЛАГДСАН";
+  }
+
+  b.appendChild(label);
+  b.appendChild(small);
+
+  b.disabled = status !== "available";
+
+  b.onclick = () => {
+    selected = table.id;
+    document.getElementById("selectedTitle").textContent =
+      "Ширээ " + table.id;
+
+    details.style.display = "block";
+    message.textContent = "";
+    details.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return b;
+}
+
 async function loadSeats() {
   loading.textContent = "Ширээнүүдийг ачаалж байна...";
   seats.innerHTML = "";
@@ -98,54 +149,36 @@ async function loadSeats() {
 
     const rows = await response.json();
 
-    rows.forEach(table => {
-      const b = document.createElement("button");
-      const status = String(table.status).toLowerCase();
+    if (!rows.length) {
+      loading.textContent = "Ширээ бүртгэгдээгүй байна.";
+      return;
+    }
 
-      b.className = "seat";
+    // Дэлгэцний урд 3 ширээ
+    const frontSlice = rows.slice(0, 3);
+    const frontRow = document.createElement("div");
+    frontRow.className = "front-row";
+    frontSlice.forEach(table => frontRow.appendChild(buildSeatButton(table)));
+    seats.appendChild(frontRow);
 
-      if (status === "pending") {
-        b.classList.add("pending");
-      } else if (status === "confirmed") {
-        b.classList.add("confirmed");
-      }
+    // Түүнээс хойш 5 эгнээ (эгнээ бүрд 5 ширээ)
+    const remaining = rows.slice(3);
+    const backRows = document.createElement("div");
+    backRows.className = "back-rows";
 
-      const label = document.createElement("span");
-      label.textContent = "ШИРЭЭ " + table.id;
+    const cols = 5;
+    const maxRows = 5;
 
-      const small = document.createElement("small");
+    for (let i = 0; i < remaining.length && i < cols * maxRows; i += cols) {
+      const rowSlice = remaining.slice(i, i + cols);
+      const rowEl = document.createElement("div");
+      rowEl.className = "seat-row";
+      rowSlice.forEach(table => rowEl.appendChild(buildSeatButton(table)));
+      backRows.appendChild(rowEl);
+    }
 
-      if (status === "available") {
-        small.textContent = "СУЛ";
-      } else if (status === "pending") {
-        small.textContent = "ХҮЛЭЭГДЭЖ БУЙ";
-      } else if (status === "confirmed") {
-        small.textContent = "БАТАЛГААЖСАН";
-      } else {
-        small.textContent = "ЗАХИАЛАГДСАН";
-      }
-
-      b.appendChild(label);
-      b.appendChild(small);
-
-      b.disabled = status !== "available";
-
-      b.onclick = () => {
-        selected = table.id;
-        document.getElementById("selectedTitle").textContent =
-          "Ширээ " + table.id;
-
-        details.style.display = "block";
-        message.textContent = "";
-        details.scrollIntoView({behavior:"smooth"});
-      };
-
-      seats.appendChild(b);
-    });
-
-    loading.textContent = rows.length
-      ? ""
-      : "Ширээ бүртгэгдээгүй байна.";
+    seats.appendChild(backRows);
+    loading.textContent = "";
 
   } catch (error) {
     loading.textContent = error.message;
@@ -213,8 +246,3 @@ async function createBooking() {
     continueBtn.textContent = "Үргэлжлүүлэх";
   }
 }
-
-loadSeats();
-</script>
-</body>
-</html>
