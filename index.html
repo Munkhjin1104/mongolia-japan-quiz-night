@@ -18,14 +18,15 @@ main{max-width:950px;margin:auto;padding:22px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px}
 .seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .seat{border:0;border-radius:13px;min-height:85px;padding:10px 3px;font-weight:bold;cursor:pointer;background:#e64ca9;color:white;box-shadow:0 4px 12px #0005}
-.seat.pending{background:#e4a62b;color:#211}
+.seat.pending{background:#e4a62b;color:#211;cursor:not-allowed}
 .seat.confirmed{background:#090909;color:white;cursor:not-allowed}
 .seat:disabled{opacity:1}
 .seat small{display:block;font-weight:normal;margin-top:7px}
 button.primary{background:#e64ca9;color:white;border:0;padding:13px 20px;border-radius:12px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 input{width:100%;padding:13px;border-radius:10px;border:1px solid #80668e;background:#130f20;color:white;margin:7px 0 15px}
-.hidden{display:none}
 #details{display:none}
+#message{margin-top:15px;line-height:1.5}
 footer{text-align:center;padding:25px;color:#bbaac9;font-size:12px}
 @media(max-width:480px){.seats{gap:7px}.seat{min-height:72px;font-size:12px}}
 </style>
@@ -35,6 +36,7 @@ footer{text-align:center;padding:25px;color:#bbaac9;font-size:12px}
 <h1>Mongolia-Japan Hospital</h1>
 <p>QUIZ NIGHT · БАГИЙН ТЭМЦЭЭН</p>
 </header>
+
 <main>
 <section class="card">
 <h2 style="text-align:center">Ширээгээ сонгоорой</h2>
@@ -45,36 +47,175 @@ footer{text-align:center;padding:25px;color:#bbaac9;font-size:12px}
 </div>
 <div class="screen">🎬 ДЭЛГЭЦ / SCREEN</div>
 <div class="seats" id="seats"></div>
+<p id="loading">Ширээнүүдийг ачаалж байна...</p>
 </section>
+
 <section class="card" id="details">
 <h2 id="selectedTitle">Ширээ</h2>
-<label>Багийн нэр</label>
-<input id="team" placeholder="Багийн нэрээ оруулна уу">
+<label for="team">Багийн нэр</label>
+<input id="team" maxlength="80" placeholder="Багийн нэрээ оруулна уу">
 <h3>Төлбөр: 100,000₮</h3>
 <p>Төрийн банк</p>
 <p>IBAN: 970034131100100527</p>
 <p>Данс эзэмшигч: Э. Мөнхжин</p>
-<p style="color:#f4c9ef">Төлбөрөө шилжүүлээд баримтаа админд илгээнэ үү.</p>
-<button class="primary" onclick="alert('Дараагийн шатанд хамгаалалттай захиалгын систем холбоно.')">Үргэлжлүүлэх</button>
+<p style="color:#f4c9ef">Захиалга илгээсний дараа админ баталгаажуулна.</p>
+<button class="primary" id="continueBtn" onclick="createBooking()">Үргэлжлүүлэх</button>
+<p id="message" role="status"></p>
 </section>
 </main>
+
 <footer>Mongolia-Japan Hospital Quiz Night</footer>
+
 <script>
-const seats=document.getElementById('seats');
-const details=document.getElementById('details');
-let selected=null;
-for(let i=1;i<=15;i++){
- const b=document.createElement('button');
- b.className='seat';
- b.innerHTML='ШИРЭЭ '+i+'<small>СУЛ</small>';
- b.onclick=()=>{
-  selected=i;
-  document.getElementById('selectedTitle').textContent='Ширээ '+i;
-  details.style.display='block';
-  details.scrollIntoView({behavior:'smooth'});
- };
- seats.appendChild(b);
+const SUPABASE_URL = "https://atgrlmftjfviwmwbxljp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ne3LYshokaA-Cx5g89Z8cA_i5QItUIe";
+
+const seats = document.getElementById("seats");
+const details = document.getElementById("details");
+const loading = document.getElementById("loading");
+const message = document.getElementById("message");
+const continueBtn = document.getElementById("continueBtn");
+
+let selected = null;
+let bookingInProgress = false;
+
+async function loadSeats() {
+  loading.textContent = "Ширээнүүдийг ачаалж байна...";
+  seats.innerHTML = "";
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL +
+      "/rest/v1/quiz_tables?select=id,status&order=id.asc",
+      {
+        headers: {
+          apikey: SUPABASE_KEY
+        }
+      }
+    );
+
+    if (!response.ok) throw new Error("Ширээ ачаалж чадсангүй.");
+
+    const rows = await response.json();
+
+    rows.forEach(table => {
+      const b = document.createElement("button");
+      const status = String(table.status).toLowerCase();
+
+      b.className = "seat";
+
+      if (status === "pending") {
+        b.classList.add("pending");
+      } else if (status === "confirmed") {
+        b.classList.add("confirmed");
+      }
+
+      const label = document.createElement("span");
+      label.textContent = "ШИРЭЭ " + table.id;
+
+      const small = document.createElement("small");
+
+      if (status === "available") {
+        small.textContent = "СУЛ";
+      } else if (status === "pending") {
+        small.textContent = "ХҮЛЭЭГДЭЖ БУЙ";
+      } else if (status === "confirmed") {
+        small.textContent = "БАТАЛГААЖСАН";
+      } else {
+        small.textContent = "ЗАХИАЛАГДСАН";
+      }
+
+      b.appendChild(label);
+      b.appendChild(small);
+
+      b.disabled = status !== "available";
+
+      b.onclick = () => {
+        selected = table.id;
+        document.getElementById("selectedTitle").textContent =
+          "Ширээ " + table.id;
+
+        details.style.display = "block";
+        message.textContent = "";
+        details.scrollIntoView({behavior:"smooth"});
+      };
+
+      seats.appendChild(b);
+    });
+
+    loading.textContent = rows.length
+      ? ""
+      : "Ширээ бүртгэгдээгүй байна.";
+
+  } catch (error) {
+    loading.textContent = error.message;
+  }
 }
+
+async function createBooking() {
+  if (bookingInProgress) return;
+
+  const teamName = document.getElementById("team").value.trim();
+
+  if (!selected) {
+    message.textContent = "Эхлээд ширээгээ сонгоно уу.";
+    return;
+  }
+
+  if (teamName.length < 2 || teamName.length > 80) {
+    message.textContent = "Багийн нэрээ зөв оруулна уу.";
+    return;
+  }
+
+  bookingInProgress = true;
+  continueBtn.disabled = true;
+  continueBtn.textContent = "Захиалж байна...";
+  message.textContent = "";
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/quiz-booking",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          tableId: selected,
+          teamName: teamName
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Захиалга амжилтгүй боллоо.");
+    }
+
+    message.textContent =
+      "✓ Захиалга амжилттай бүртгэгдлээ! Админ баталгаажуулна.";
+
+    document.getElementById("team").value = "";
+    selected = null;
+    details.style.display = "none";
+
+    await loadSeats();
+
+  } catch (error) {
+    message.textContent = "⚠️ " + error.message;
+    await loadSeats();
+
+  } finally {
+    bookingInProgress = false;
+    continueBtn.disabled = false;
+    continueBtn.textContent = "Үргэлжлүүлэх";
+  }
+}
+
+loadSeats();
 </script>
 </body>
 </html>
