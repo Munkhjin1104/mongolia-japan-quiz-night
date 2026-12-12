@@ -10,16 +10,13 @@ body{margin:0;font-family:Arial,sans-serif;background:#100d20;color:white}
 header{text-align:center;padding:35px 15px;background:linear-gradient(135deg,#5d236e,#211536)}
 h1{font-size:clamp(25px,5vw,42px);margin:0 0 12px}
 header p{color:#f4c9ef}
-main{max-width:950px;margin:auto;padding:22px}
+main{max-width:760px;margin:auto;padding:22px}
 .card{background:#201a32;border:1px solid #49345d;border-radius:20px;padding:20px;margin:18px 0}
 .screen{margin:12px auto 28px;text-align:center;background:#f0d9ff;color:#291333;padding:13px;border-radius:10px;font-weight:bold;max-width:520px}
 .legend{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;font-size:13px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px}
-.seat-sections{display:flex;flex-direction:column;gap:24px}
-.front-row{display:grid;grid-template-columns:repeat(3,minmax(110px,175px));justify-content:center;gap:12px}
-.back-rows{display:flex;flex-direction:column;gap:12px}
-.seat-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.seat{border:0;border-radius:13px;min-height:85px;padding:10px 3px;font-weight:bold;cursor:pointer;background:#e64ca9;color:white;box-shadow:0 4px 12px #0005}
+.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.seat{border:0;border-radius:13px;min-height:85px;padding:10px 6px;font-weight:bold;cursor:pointer;background:#e64ca9;color:white;box-shadow:0 4px 12px #0005}
 .seat.pending{background:#e4a62b;color:#211;cursor:not-allowed}
 .seat.confirmed{background:#090909;color:white;cursor:not-allowed}
 .seat:disabled{opacity:1}
@@ -30,11 +27,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #80668e;backgr
 #details{display:none}
 #message{margin-top:15px;line-height:1.5}
 footer{text-align:center;padding:25px;color:#bbaac9;font-size:12px}
-@media(max-width:480px){
-  .front-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-  .seat-row{gap:7px}
-  .seat{min-height:72px;font-size:12px}
-}
+@media(max-width:480px){.seats{gap:8px}.seat{min-height:72px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -52,7 +45,7 @@ footer{text-align:center;padding:25px;color:#bbaac9;font-size:12px}
 <span><i class="dot" style="background:#090909;border:1px solid white"></i>Баталгаажсан</span>
 </div>
 <div class="screen">🎬 ДЭЛГЭЦ / SCREEN</div>
-<div class="seat-sections" id="seats"></div>
+<div class="seats" id="seats"></div>
 <p id="loading">Ширээнүүдийг ачаалж байна...</p>
 </section>
 
@@ -161,30 +154,10 @@ async function loadSeats() {
       return;
     }
 
-    const frontSlice = rows.slice(0, 3);
-    const frontRow = document.createElement("div");
-    frontRow.className = "front-row";
-    frontSlice.forEach(table => frontRow.appendChild(buildSeatButton(table)));
-    seats.appendChild(frontRow);
-
-    const remaining = rows.slice(3);
-    if (remaining.length) {
-      const backRows = document.createElement("div");
-      backRows.className = "back-rows";
-
-      const cols = 5;
-      const maxRows = 5;
-
-      for (let i = 0; i < remaining.length && i < cols * maxRows; i += cols) {
-        const rowSlice = remaining.slice(i, i + cols);
-        const rowEl = document.createElement("div");
-        rowEl.className = "seat-row";
-        rowSlice.forEach(table => rowEl.appendChild(buildSeatButton(table)));
-        backRows.appendChild(rowEl);
-      }
-
-      seats.appendChild(backRows);
-    }
+    // Хамгийн ихдээ 15 ширээ (3 багана x 5 эгнээ)
+    rows.slice(0, 15).forEach(table => {
+      seats.appendChild(buildSeatButton(table));
+    });
 
     loading.textContent = "";
   } catch (error) {
