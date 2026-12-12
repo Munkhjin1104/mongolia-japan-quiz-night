@@ -87,7 +87,7 @@ let bookingInProgress = false;
 
 function buildSeatButton(table) {
   const b = document.createElement("button");
-  const status = String(table.status).toLowerCase();
+  const status = String(table.status || "").toLowerCase();
 
   b.className = "seat";
 
@@ -134,54 +134,67 @@ async function loadSeats() {
   loading.textContent = "Ширээнүүдийг ачаалж байна...";
   seats.innerHTML = "";
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 12000);
+
   try {
     const response = await fetch(
-      SUPABASE_URL +
-      "/rest/v1/quiz_tables?select=id,status&order=id.asc",
+      SUPABASE_URL + "/rest/v1/quiz_tables?select=id,status&order=id.asc",
       {
         headers: {
-          apikey: SUPABASE_KEY
-        }
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY
+        },
+        signal: controller.signal
       }
     );
 
-    if (!response.ok) throw new Error("Ширээ ачаалж чадсангүй.");
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error("Ширээ ачаалж чадсангүй (" + response.status + "): " + errText);
+    }
 
     const rows = await response.json();
 
-    if (!rows.length) {
+    if (!Array.isArray(rows) || !rows.length) {
       loading.textContent = "Ширээ бүртгэгдээгүй байна.";
       return;
     }
 
-    // Дэлгэцний урд 3 ширээ
     const frontSlice = rows.slice(0, 3);
     const frontRow = document.createElement("div");
     frontRow.className = "front-row";
     frontSlice.forEach(table => frontRow.appendChild(buildSeatButton(table)));
     seats.appendChild(frontRow);
 
-    // Түүнээс хойш 5 эгнээ (эгнээ бүрд 5 ширээ)
     const remaining = rows.slice(3);
-    const backRows = document.createElement("div");
-    backRows.className = "back-rows";
+    if (remaining.length) {
+      const backRows = document.createElement("div");
+      backRows.className = "back-rows";
 
-    const cols = 5;
-    const maxRows = 5;
+      const cols = 5;
+      const maxRows = 5;
 
-    for (let i = 0; i < remaining.length && i < cols * maxRows; i += cols) {
-      const rowSlice = remaining.slice(i, i + cols);
-      const rowEl = document.createElement("div");
-      rowEl.className = "seat-row";
-      rowSlice.forEach(table => rowEl.appendChild(buildSeatButton(table)));
-      backRows.appendChild(rowEl);
+      for (let i = 0; i < remaining.length && i < cols * maxRows; i += cols) {
+        const rowSlice = remaining.slice(i, i + cols);
+        const rowEl = document.createElement("div");
+        rowEl.className = "seat-row";
+        rowSlice.forEach(table => rowEl.appendChild(buildSeatButton(table)));
+        backRows.appendChild(rowEl);
+      }
+
+      seats.appendChild(backRows);
     }
 
-    seats.appendChild(backRows);
     loading.textContent = "";
-
   } catch (error) {
-    loading.textContent = error.message;
+    if (error.name === "AbortError") {
+      loading.textContent = "Холболт удааширч хугацаа хэтэрлээ. Хуудсыг дахин ачаална уу.";
+    } else {
+      loading.textContent = error.message || "Ширээ ачаалахад алдаа гарлаа.";
+    }
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -235,14 +248,17 @@ async function createBooking() {
     selected = null;
 
     await loadSeats();
-
   } catch (error) {
     message.textContent = "⚠️ " + error.message;
     await loadSeats();
-
   } finally {
     bookingInProgress = false;
     continueBtn.disabled = false;
     continueBtn.textContent = "Үргэлжлүүлэх";
   }
 }
+
+loadSeats();
+</script>
+</body>
+</html>
