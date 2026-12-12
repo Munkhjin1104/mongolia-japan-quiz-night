@@ -3,75 +3,78 @@
 <html lang="mn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mongolia-Japan Hospital Quiz Night</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#11111d;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:35px 15px;background:linear-gradient(135deg,#21132c,#382047)}
-h1{font-size:clamp(25px,5vw,42px);margin:5px;color:white}
-header p{color:#e9b9f4;letter-spacing:2px}
-main{max-width:650px;margin:25px auto;padding:15px}
-h2{text-align:center}
-.screen{background:#393945;text-align:center;padding:13px;border-radius:10px;margin:25px 0}
-.tables{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
-.table{background:#db8ceb;color:#32143c;border:0;border-radius:14px;padding:22px 5px;font-size:18px;font-weight:bold;cursor:pointer}
-.table small{display:block;font-size:11px;margin-top:5px}
-.table.booked{background:#050505;color:white;cursor:not-allowed}
-.legend{display:flex;justify-content:center;gap:20px;margin:25px 0;font-size:13px}
-.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px}
-.note{text-align:center;color:#bbb;font-size:13px}
-dialog{border:1px solid #76527f;border-radius:18px;background:#252232;color:white;width:min(90%,400px);padding:25px}
-dialog::backdrop{background:#000b}
-input{width:100%;padding:13px;margin:9px 0;border-radius:8px;border:1px solid #aaa;font-size:16px}
-.action{background:#db8ceb;color:#28122e;border:0;border-radius:9px;padding:13px;width:100%;font-weight:bold;cursor:pointer;margin-top:10px}
-.close{background:#555;color:white}
+body{margin:0;font-family:Arial,sans-serif;background:#100d20;color:white}
+header{text-align:center;padding:35px 15px;background:linear-gradient(135deg,#5d236e,#211536)}
+h1{font-size:clamp(25px,5vw,42px);margin:0 0 12px}
+header p{color:#f4c9ef}
+main{max-width:950px;margin:auto;padding:22px}
+.card{background:#201a32;border:1px solid #49345d;border-radius:20px;padding:20px;margin:18px 0}
+.screen{margin:12px auto 28px;text-align:center;background:#f0d9ff;color:#291333;padding:13px;border-radius:10px;font-weight:bold;max-width:520px}
+.legend{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;font-size:13px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px}
+.seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.seat{border:0;border-radius:13px;min-height:85px;padding:10px 3px;font-weight:bold;cursor:pointer;background:#e64ca9;color:white;box-shadow:0 4px 12px #0005}
+.seat.pending{background:#e4a62b;color:#211}
+.seat.confirmed{background:#090909;color:white;cursor:not-allowed}
+.seat:disabled{opacity:1}
+.seat small{display:block;font-weight:normal;margin-top:7px}
+button.primary{background:#e64ca9;color:white;border:0;padding:13px 20px;border-radius:12px;font-weight:bold;cursor:pointer}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #80668e;background:#130f20;color:white;margin:7px 0 15px}
+.hidden{display:none}
+#details{display:none}
+footer{text-align:center;padding:25px;color:#bbaac9;font-size:12px}
+@media(max-width:480px){.seats{gap:7px}.seat{min-height:72px;font-size:12px}}
 </style>
 </head>
 <body>
 <header>
-<p>MEDICAL TEAM CHALLENGE</p>
-<h1>MONGOLIA-JAPAN</h1>
-<h1>HOSPITAL QUIZ NIGHT</h1>
-<p>CHOOSE YOUR TABLE</p>
+<h1>Mongolia-Japan Hospital</h1>
+<p>QUIZ NIGHT · БАГИЙН ТЭМЦЭЭН</p>
 </header>
 <main>
-<h2>Ширээгээ сонгоно уу</h2>
-<div class="screen">🎬 ДЭЛГЭЦ</div>
-<div class="tables" id="tables"></div>
+<section class="card">
+<h2 style="text-align:center">Ширээгээ сонгоорой</h2>
 <div class="legend">
-<span><i class="dot" style="background:#db8ceb"></i>Сул</span>
-<span><i class="dot" style="background:#050505"></i>Захиалсан</span>
+<span><i class="dot" style="background:#e64ca9"></i>Сул</span>
+<span><i class="dot" style="background:#e4a62b"></i>Хүлээгдэж буй</span>
+<span><i class="dot" style="background:#090909;border:1px solid white"></i>Баталгаажсан</span>
 </div>
-<p class="note">Нэг ширээний төлбөр: 100,000₮</p>
-</main>
-<dialog id="booking">
-<h2 id="selected">Ширээ</h2>
+<div class="screen">🎬 ДЭЛГЭЦ / SCREEN</div>
+<div class="seats" id="seats"></div>
+</section>
+<section class="card" id="details">
+<h2 id="selectedTitle">Ширээ</h2>
+<label>Багийн нэр</label>
 <input id="team" placeholder="Багийн нэрээ оруулна уу">
-<p>Төлбөр: <b>100,000₮</b></p>
+<h3>Төлбөр: 100,000₮</h3>
 <p>Төрийн банк</p>
 <p>IBAN: 970034131100100527</p>
 <p>Данс эзэмшигч: Э. Мөнхжин</p>
-<p class="note">Энэ бол эхний загвар. Бодит төлбөр, баталгаажуулалт хараахан холбогдоогүй.</p>
-<button class="action" onclick="alert('Төлбөрийн баримт болон админы системийг дараагийн хувилбарт холбоно.')">Үргэлжлүүлэх</button>
-<button class="action close" onclick="booking.close()">Буцах</button>
-</dialog>
+<p style="color:#f4c9ef">Төлбөрөө шилжүүлээд баримтаа админд илгээнэ үү.</p>
+<button class="primary" onclick="alert('Дараагийн шатанд хамгаалалттай захиалгын систем холбоно.')">Үргэлжлүүлэх</button>
+</section>
+</main>
+<footer>Mongolia-Japan Hospital Quiz Night</footer>
 <script>
-const booked = new Set();
-const tables = document.getElementById('tables');
-const booking = document.getElementById('booking');
+const seats=document.getElementById('seats');
+const details=document.getElementById('details');
+let selected=null;
 for(let i=1;i<=15;i++){
  const b=document.createElement('button');
- b.className='table';
- b.innerHTML=i+'<small>СУЛ ШИРЭЭ</small>';
+ b.className='seat';
+ b.innerHTML='ШИРЭЭ '+i+'<small>СУЛ</small>';
  b.onclick=()=>{
-  if(booked.has(i))return;
-  document.getElementById('selected').textContent='Ширээ '+i;
-  booking.showModal();
+  selected=i;
+  document.getElementById('selectedTitle').textContent='Ширээ '+i;
+  details.style.display='block';
+  details.scrollIntoView({behavior:'smooth'});
  };
- tables.appendChild(b);
+ seats.appendChild(b);
 }
 </script>
 </body>
 </html>
-
