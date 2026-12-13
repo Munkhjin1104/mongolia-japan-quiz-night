@@ -6,45 +6,53 @@
 <title>Mongolia-Japan Hospital Quiz Night</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(circle at top,#241542 0%,#0b0716 100%);color:white;overflow-x:hidden;min-height:100vh}
-header{position:relative;text-align:center;padding:40px 15px 32px;background:linear-gradient(135deg,#5d236e,#211536);border-bottom:1px solid #53366e}
-h1{font-size:clamp(24px,5vw,40px);margin:0 0 10px}
+body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(circle at top,#1f1438 0%,#0b0817 100%);color:white;overflow-x:hidden;min-height:100vh}
+header{position:relative;text-align:center;padding:42px 15px 35px;background:linear-gradient(135deg,#5d236e,#211536);border-bottom:1px solid #53366e;overflow:hidden}
+h1{font-size:clamp(25px,5vw,42px);margin:0 0 12px;text-shadow:0 0 18px rgba(244,201,239,0.35)}
 header p{color:#f4c9ef;margin:0;letter-spacing:1px}
-.lights{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
-.lights span{width:11px;height:16px;border-radius:50%;margin-top:4px;animation:blink 1.4s infinite alternate}
-.lights span:nth-child(4n+1){background:#ff4d6d;box-shadow:0 0 10px #ff4d6d}
-.lights span:nth-child(4n+2){background:#ffd166;box-shadow:0 0 10px #ffd166;animation-delay:.3s}
-.lights span:nth-child(4n+3){background:#06d6a0;box-shadow:0 0 10px #06d6a0;animation-delay:.6s}
-.lights span:nth-child(4n+4){background:#4cc9f0;box-shadow:0 0 10px #4cc9f0;animation-delay:.9s}
-@keyframes blink{0%{opacity:.35}100%{opacity:1}}
 
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.garland{position:absolute;top:0;left:0;width:100%;display:flex;justify-content:space-around;padding:0 10px;pointer-events:none;z-index:5}
+.bulb{width:12px;height:18px;border-radius:50% 50% 50% 50% / 35% 35% 65% 65%;margin-top:4px;position:relative;animation:twinkle 1.6s infinite alternate}
+.bulb::before{content:"";position:absolute;top:-5px;left:3px;width:6px;height:5px;background:#3a3a3a;border-radius:2px}
+.bulb:nth-child(4n+1){background:#ff4d6d;box-shadow:0 0 12px #ff4d6d;animation-delay:0s}
+.bulb:nth-child(4n+2){background:#ffd166;box-shadow:0 0 12px #ffd166;animation-delay:0.4s}
+.bulb:nth-child(4n+3){background:#06d6a0;box-shadow:0 0 12px #06d6a0;animation-delay:0.8s}
+.bulb:nth-child(4n+4){background:#4cc9f0;box-shadow:0 0 12px #4cc9f0;animation-delay:1.2s}
 
-.pine-tree{position:fixed;bottom:14px;width:150px;z-index:10;pointer-events:none;text-align:center}
-.pine-left{left:12px}
-.pine-right{right:12px}
-.star{font-size:32px;line-height:1;color:#ffd166;text-shadow:0 0 14px #ffd166;animation:blink 1.2s infinite alternate}
-.tier{margin:-10px auto 0;background:linear-gradient(180deg,#1e7b4c,#0d4428);border-radius:16px;position:relative;box-shadow:0 6px 14px rgba(0,0,0,.5)}
-.t1{width:64px;height:46px;clip-path:polygon(50% 0,0 100%,100% 100%)}
-.t2{width:96px;height:56px;clip-path:polygon(50% 0,0 100%,100% 100%)}
-.t3{width:128px;height:66px;clip-path:polygon(50% 0,0 100%,100% 100%)}
-.t4{width:150px;height:74px;clip-path:polygon(50% 0,0 100%,100% 100%)}
-.trunk{width:26px;height:28px;margin:0 auto;background:#5c361d;border-radius:0 0 5px 5px}
-.bulb-dot{position:absolute;width:9px;height:9px;border-radius:50%;animation:blink 1.3s infinite alternate}
-.b1{top:24px;left:28px;background:#ff4d6d;box-shadow:0 0 8px #ff4d6d}
-.b2{top:32px;right:30px;background:#ffd166;box-shadow:0 0 8px #ffd166;animation-delay:.4s}
-.b3{top:36px;left:36px;background:#4cc9f0;box-shadow:0 0 8px #4cc9f0;animation-delay:.7s}
-.b4{top:42px;right:40px;background:#06d6a0;box-shadow:0 0 8px #06d6a0;animation-delay:1s}
-.b5{top:44px;left:45px;background:#ffd166;box-shadow:0 0 8px #ffd166;animation-delay:.2s}
-.b6{top:48px;right:48px;background:#ff4d6d;box-shadow:0 0 8px #ff4d6d;animation-delay:.8s}
+@keyframes twinkle{
+  0%{opacity:0.35;transform:scale(0.92)}
+  100%{opacity:1;transform:scale(1.08)}
+}
 
-main{position:relative;z-index:15;max-width:740px;margin:auto;padding:22px}
-.card{background:rgba(32,26,50,.94);border:1px solid #49345d;border-radius:20px;padding:20px;margin:18px 0}
+#snow-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:20}
+
+.tree-wrap{position:fixed;bottom:10px;width:155px;pointer-events:none;z-index:10;opacity:0.95;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.6))}
+.tree-left{left:14px}
+.tree-right{right:14px;transform:scaleX(-1)}
+
+.tree-star{animation:starPulse 1.4s infinite alternate;transform-origin:center}
+@keyframes starPulse{
+  0%{opacity:0.65;filter:drop-shadow(0 0 3px #ffd166)}
+  100%{opacity:1;filter:drop-shadow(0 0 12px #fff3b0)}
+}
+.ornament{animation:ornamentBlink 1.5s infinite alternate}
+.orn-1{animation-delay:0.1s}
+.orn-2{animation-delay:0.5s}
+.orn-3{animation-delay:0.9s}
+.orn-4{animation-delay:1.3s}
+@keyframes ornamentBlink{
+  0%{opacity:0.3}
+  100%{opacity:1}
+}
+
+main{position:relative;z-index:15;max-width:760px;margin:auto;padding:22px}
+.card{background:rgba(32,26,50,0.92);backdrop-filter:blur(6px);border:1px solid #49345d;border-radius:20px;padding:20px;margin:18px 0;box-shadow:0 10px 30px rgba(0,0,0,0.4)}
 .screen{margin:12px auto 28px;text-align:center;background:#f0d9ff;color:#291333;padding:13px;border-radius:10px;font-weight:bold;max-width:520px}
 .legend{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;font-size:13px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px}
 .seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.seat{border:0;border-radius:13px;min-height:85px;padding:10px 6px;font-weight:bold;cursor:pointer;background:#e64ca9;color:white;box-shadow:0 4px 12px #0005}
+.seat{border:0;border-radius:13px;min-height:85px;padding:10px 6px;font-weight:bold;cursor:pointer;background:#e64ca9;color:white;box-shadow:0 4px 12px #0005;transition:transform 0.15s ease,box-shadow 0.15s ease}
+.seat:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px rgba(230,76,169,0.45)}
 .seat.pending{background:#e4a62b;color:#211;cursor:not-allowed}
 .seat.confirmed{background:#090909;color:white;cursor:not-allowed}
 .seat:disabled{opacity:1}
@@ -56,16 +64,11 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #80668e;backgr
 #message{margin-top:15px;line-height:1.5}
 footer{position:relative;z-index:15;text-align:center;padding:25px;color:#bbaac9;font-size:12px}
 
-@media(max-width:1180px){
-  .pine-tree{width:95px;bottom:8px;opacity:.85}
-  .star{font-size:24px}
-  .t1{width:42px;height:30px}
-  .t2{width:62px;height:38px}
-  .t3{width:80px;height:44px}
-  .t4{width:95px;height:50px}
+@media(max-width:1024px){
+  .tree-wrap{width:95px;opacity:0.65}
 }
-@media(max-width:720px){
-  .pine-tree{display:none}
+@media(max-width:640px){
+  .tree-wrap{width:65px;bottom:4px;opacity:0.45}
 }
 @media(max-width:480px){
   .seats{gap:8px}
@@ -74,29 +77,49 @@ footer{position:relative;z-index:15;text-align:center;padding:25px;color:#bbaac9
 </style>
 </head>
 <body>
-<canvas id="snow"></canvas>
+<canvas id="snow-canvas"></canvas>
 
-<div class="pine-tree pine-left" aria-hidden="true">
-  <div class="star">&#9733;</div>
-  <div class="tier t1"></div>
-  <div class="tier t2"><span class="bulb-dot b1"></span><span class="bulb-dot b2"></span></div>
-  <div class="tier t3"><span class="bulb-dot b3"></span><span class="bulb-dot b4"></span></div>
-  <div class="tier t4"><span class="bulb-dot b5"></span><span class="bulb-dot b6"></span></div>
-  <div class="trunk"></div>
+<div class="tree-wrap tree-left" aria-hidden="true">
+  <svg viewBox="0 0 160 220" width="100%" height="100%">
+    <rect x="68" y="182" width="24" height="28" rx="3" fill="#6b4226"/>
+    <polygon points="80,22 25,95 135,95" fill="#1b6b43"/>
+    <polygon points="80,58 18,140 142,140" fill="#155736"/>
+    <polygon points="80,98 10,185 150,185" fill="#0f4429"/>
+    <polygon class="tree-star" points="80,4 85,16 98,16 88,24 92,36 80,28 68,36 72,24 62,16 75,16" fill="#ffd166"/>
+    <circle class="ornament orn-1" cx="65" cy="75" r="5" fill="#ff4d6d"/>
+    <circle class="ornament orn-2" cx="95" cy="82" r="5" fill="#ffd166"/>
+    <circle class="ornament orn-3" cx="50" cy="122" r="5.5" fill="#4cc9f0"/>
+    <circle class="ornament orn-4" cx="82" cy="115" r="5.5" fill="#ff4d6d"/>
+    <circle class="ornament orn-1" cx="110" cy="126" r="5.5" fill="#06d6a0"/>
+    <circle class="ornament orn-2" cx="38" cy="166" r="6" fill="#ffd166"/>
+    <circle class="ornament orn-3" cx="70" cy="160" r="6" fill="#ff4d6d"/>
+    <circle class="ornament orn-4" cx="100" cy="168" r="6" fill="#4cc9f0"/>
+    <circle class="ornament orn-1" cx="124" cy="162" r="6" fill="#ffd166"/>
+  </svg>
 </div>
 
-<div class="pine-tree pine-right" aria-hidden="true">
-  <div class="star">&#9733;</div>
-  <div class="tier t1"></div>
-  <div class="tier t2"><span class="bulb-dot b3"></span><span class="bulb-dot b1"></span></div>
-  <div class="tier t3"><span class="bulb-dot b2"></span><span class="bulb-dot b5"></span></div>
-  <div class="tier t4"><span class="bulb-dot b4"></span><span class="bulb-dot b6"></span></div>
-  <div class="trunk"></div>
+<div class="tree-wrap tree-right" aria-hidden="true">
+  <svg viewBox="0 0 160 220" width="100%" height="100%">
+    <rect x="68" y="182" width="24" height="28" rx="3" fill="#6b4226"/>
+    <polygon points="80,22 25,95 135,95" fill="#1b6b43"/>
+    <polygon points="80,58 18,140 142,140" fill="#155736"/>
+    <polygon points="80,98 10,185 150,185" fill="#0f4429"/>
+    <polygon class="tree-star" points="80,4 85,16 98,16 88,24 92,36 80,28 68,36 72,24 62,16 75,16" fill="#ffd166"/>
+    <circle class="ornament orn-2" cx="65" cy="75" r="5" fill="#4cc9f0"/>
+    <circle class="ornament orn-3" cx="95" cy="82" r="5" fill="#ff4d6d"/>
+    <circle class="ornament orn-4" cx="50" cy="122" r="5.5" fill="#ffd166"/>
+    <circle class="ornament orn-1" cx="82" cy="115" r="5.5" fill="#06d6a0"/>
+    <circle class="ornament orn-2" cx="110" cy="126" r="5.5" fill="#ff4d6d"/>
+    <circle class="ornament orn-3" cx="38" cy="166" r="6" fill="#4cc9f0"/>
+    <circle class="ornament orn-4" cx="70" cy="160" r="6" fill="#ffd166"/>
+    <circle class="ornament orn-1" cx="100" cy="168" r="6" fill="#ff4d6d"/>
+    <circle class="ornament orn-2" cx="124" cy="162" r="6" fill="#06d6a0"/>
+  </svg>
 </div>
 
 <header>
-  <div class="lights" id="lights"></div>
-  <h1>Mongolia-Japan Hospital</h1>
+  <div class="garland" id="garland" aria-hidden="true"></div>
+  <h1>&#10052; Mongolia-Japan Hospital &#127876;</h1>
   <p>NEW YEAR QUIZ NIGHT &middot; БАГИЙН ТЭМЦЭЭН</p>
 </header>
 
@@ -108,7 +131,7 @@ footer{position:relative;z-index:15;text-align:center;padding:25px;color:#bbaac9
 <span><i class="dot" style="background:#e4a62b"></i>Хүлээгдэж буй</span>
 <span><i class="dot" style="background:#090909;border:1px solid white"></i>Баталгаажсан</span>
 </div>
-<div class="screen">ДЭЛГЭЦ / SCREEN</div>
+<div class="screen">&#127916; ДЭЛГЭЦ / SCREEN</div>
 <div class="seats" id="seats"></div>
 <p id="loading">Ширээнүүдийг ачаалж байна...</p>
 </section>
@@ -127,49 +150,60 @@ footer{position:relative;z-index:15;text-align:center;padding:25px;color:#bbaac9
 </section>
 </main>
 
-<footer>Mongolia-Japan Hospital Quiz Night</footer>
+<footer>&#10024; Mongolia-Japan Hospital New Year Quiz Night &#10024;</footer>
 
 <script>
-(function(){
-  const wrap = document.getElementById("lights");
-  for(let i = 0; i < 20; i++){
-    const s = document.createElement("span");
-    wrap.appendChild(s);
+(function initGarland() {
+  const garland = document.getElementById("garland");
+  const count = Math.min(28, Math.floor(window.innerWidth / 45));
+  for (let i = 0; i < count; i++) {
+    const bulb = document.createElement("span");
+    bulb.className = "bulb";
+    garland.appendChild(bulb);
   }
 })();
 
-(function(){
-  const c = document.getElementById("snow");
-  const ctx = c.getContext("2d");
-  let w = c.width = window.innerWidth;
-  let h = c.height = window.innerHeight;
+(function initSnow() {
+  const canvas = document.getElementById("snow-canvas");
+  const ctx = canvas.getContext("2d");
+  let width = canvas.width = window.innerWidth;
+  let height = canvas.height = window.innerHeight;
+
   window.addEventListener("resize", () => {
-    w = c.width = window.innerWidth;
-    h = c.height = window.innerHeight;
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
   });
-  const dots = Array.from({length: 60}, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    r: Math.random() * 2.8 + 1.2,
-    vy: Math.random() * 1 + 0.4,
-    vx: (Math.random() - 0.5) * 0.5
+
+  const flakes = Array.from({ length: 65 }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    r: Math.random() * 3 + 1.2,
+    speedY: Math.random() * 1.1 + 0.4,
+    speedX: (Math.random() - 0.5) * 0.6,
+    opacity: Math.random() * 0.6 + 0.3
   }));
-  function step(){
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(255,255,255,0.75)";
-    for(const d of dots){
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    for (const f of flakes) {
       ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, " + f.opacity + ")";
       ctx.fill();
-      d.y += d.vy;
-      d.x += d.vx;
-      if(d.y > h){ d.y = -4; d.x = Math.random() * w; }
-      if(d.x > w) d.x = 0;
-      if(d.x < 0) d.x = w;
+
+      f.y += f.speedY;
+      f.x += f.speedX;
+
+      if (f.y > height) {
+        f.y = -5;
+        f.x = Math.random() * width;
+      }
+      if (f.x > width) f.x = 0;
+      if (f.x < 0) f.x = width;
     }
-    requestAnimationFrame(step);
+    requestAnimationFrame(draw);
   }
-  step();
+  draw();
 })();
 
 const SUPABASE_URL = "https://atgrlmftjfviwmwbxljp.supabase.co";
@@ -187,36 +221,52 @@ let bookingInProgress = false;
 function buildSeatButton(table) {
   const b = document.createElement("button");
   const status = String(table.status || "").toLowerCase();
+
   b.className = "seat";
-  if (status === "pending") b.classList.add("pending");
-  else if (status === "confirmed") b.classList.add("confirmed");
+
+  if (status === "pending") {
+    b.classList.add("pending");
+  } else if (status === "confirmed") {
+    b.classList.add("confirmed");
+  }
 
   const label = document.createElement("span");
   label.textContent = "ШИРЭЭ " + table.id;
 
   const small = document.createElement("small");
-  if (status === "available") small.textContent = "СУЛ";
-  else if (status === "pending") small.textContent = "ХҮЛЭЭГДЭЖ БУЙ";
-  else if (status === "confirmed") small.textContent = "БАТАЛГААЖСАН";
-  else small.textContent = "ЗАХИАЛАГДСАН";
+
+  if (status === "available") {
+    small.textContent = "СУЛ";
+  } else if (status === "pending") {
+    small.textContent = "ХҮЛЭЭГДЭЖ БУЙ";
+  } else if (status === "confirmed") {
+    small.textContent = "БАТАЛГААЖСАН";
+  } else {
+    small.textContent = "ЗАХИАЛАГДСАН";
+  }
 
   b.appendChild(label);
   b.appendChild(small);
+
   b.disabled = status !== "available";
 
   b.onclick = () => {
     selected = table.id;
-    document.getElementById("selectedTitle").textContent = "Ширээ " + table.id;
+    document.getElementById("selectedTitle").textContent =
+      "Ширээ " + table.id;
+
     details.style.display = "block";
     message.textContent = "";
     details.scrollIntoView({ behavior: "smooth" });
   };
+
   return b;
 }
 
 async function loadSeats() {
   loading.textContent = "Ширээнүүдийг ачаалж байна...";
   seats.innerHTML = "";
+
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 12000);
 
@@ -224,22 +274,37 @@ async function loadSeats() {
     const response = await fetch(
       SUPABASE_URL + "/rest/v1/quiz_tables?select=id,status&order=id.asc",
       {
-        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY
+        },
         signal: controller.signal
       }
     );
-    if (!response.ok) throw new Error("Ширээ ачаалж чадсангүй (" + response.status + ")");
+
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error("Ширээ ачаалж чадсангүй (" + response.status + "): " + errText);
+    }
+
     const rows = await response.json();
+
     if (!Array.isArray(rows) || !rows.length) {
       loading.textContent = "Ширээ бүртгэгдээгүй байна.";
       return;
     }
-    rows.slice(0, 15).forEach(table => seats.appendChild(buildSeatButton(table)));
+
+    rows.slice(0, 15).forEach(table => {
+      seats.appendChild(buildSeatButton(table));
+    });
+
     loading.textContent = "";
   } catch (error) {
-    loading.textContent = error.name === "AbortError"
-      ? "Холболт удааширч хугацаа хэтэрлээ."
-      : (error.message || "Алдаа гарлаа.");
+    if (error.name === "AbortError") {
+      loading.textContent = "Холболт удааширч хугацаа хэтэрлээ. Хуудсыг дахин ачаална уу.";
+    } else {
+      loading.textContent = error.message || "Ширээ ачаалахад алдаа гарлаа.";
+    }
   } finally {
     clearTimeout(timeoutId);
   }
@@ -247,9 +312,18 @@ async function loadSeats() {
 
 async function createBooking() {
   if (bookingInProgress) return;
+
   const teamName = document.getElementById("team").value.trim();
-  if (!selected) { message.textContent = "Эхлээд ширээгээ сонгоно уу."; return; }
-  if (teamName.length < 2 || teamName.length > 80) { message.textContent = "Багийн нэрээ зөв оруулна уу."; return; }
+
+  if (!selected) {
+    message.textContent = "Эхлээд ширээгээ сонгоно уу.";
+    return;
+  }
+
+  if (teamName.length < 2 || teamName.length > 80) {
+    message.textContent = "Багийн нэрээ зөв оруулна уу.";
+    return;
+  }
 
   bookingInProgress = true;
   continueBtn.disabled = true;
@@ -257,20 +331,34 @@ async function createBooking() {
   message.textContent = "";
 
   try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/quiz-booking", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY
-      },
-      body: JSON.stringify({ tableId: selected, teamName: teamName })
-    });
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/quiz-booking",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          tableId: selected,
+          teamName: teamName
+        })
+      }
+    );
+
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Захиалга амжилтгүй боллоо.");
-    message.textContent = "Захиалга амжилттай бүртгэгдлээ! Админ баталгаажуулна.";
+
+    if (!response.ok) {
+      throw new Error(result.error || "Захиалга амжилтгүй боллоо.");
+    }
+
+    message.textContent =
+      "Захиалга амжилттай бүртгэгдлээ! Админ баталгаажуулна.";
+
     document.getElementById("team").value = "";
     selected = null;
+
     await loadSeats();
   } catch (error) {
     message.textContent = "Алдаа: " + error.message;
