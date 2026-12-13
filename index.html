@@ -6,7 +6,7 @@
 <title>Mongolia-Japan Hospital Quiz Night</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(circle at top,#1f1438 0%,#0b0817 100%);color:white;overflow-x:hidden;min-height:100vh}
+body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(circle at top,#241542 0%,#0b0716 100%);color:white;overflow-x:hidden;min-height:100vh}
 header{position:relative;text-align:center;padding:42px 15px 35px;background:linear-gradient(135deg,#5d236e,#211536);border-bottom:1px solid #53366e;overflow:hidden}
 h1{font-size:clamp(25px,5vw,42px);margin:0 0 12px;text-shadow:0 0 18px rgba(244,201,239,0.35)}
 header p{color:#f4c9ef;margin:0;letter-spacing:1px}
@@ -26,27 +26,35 @@ header p{color:#f4c9ef;margin:0;letter-spacing:1px}
 
 #snow-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:20}
 
-.tree-wrap{position:fixed;bottom:10px;width:155px;pointer-events:none;z-index:10;opacity:0.95;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.6))}
-.tree-left{left:14px}
-.tree-right{right:14px;transform:scaleX(-1)}
+/* Сүрлэг том 2 талын гацуур */
+.tree-wrap{position:fixed;bottom:0;width:250px;height:390px;pointer-events:none;z-index:10;filter:drop-shadow(0 12px 24px rgba(0,0,0,0.75))}
+.tree-left{left:8px}
+.tree-right{right:8px;transform:scaleX(-1)}
 
-.tree-star{animation:starPulse 1.4s infinite alternate;transform-origin:center}
-@keyframes starPulse{
-  0%{opacity:0.65;filter:drop-shadow(0 0 3px #ffd166)}
-  100%{opacity:1;filter:drop-shadow(0 0 12px #fff3b0)}
+.tree-glow{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:185px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,102,0.18) 0%,rgba(6,214,160,0.08) 45%,transparent 75%);animation:treeAura 2.6s ease-in-out infinite alternate}
+@keyframes treeAura{
+  0%{opacity:0.55;transform:translateX(-50%) scale(0.95)}
+  100%{opacity:1;transform:translateX(-50%) scale(1.06)}
 }
-.ornament{animation:ornamentBlink 1.5s infinite alternate}
+
+.tree-star{animation:starPulse 1.3s infinite alternate;transform-origin:110px 36px}
+@keyframes starPulse{
+  0%{opacity:0.75;transform:scale(0.94)}
+  100%{opacity:1;transform:scale(1.12)}
+}
+
+.ornament{animation:ornamentBlink 1.4s infinite alternate}
 .orn-1{animation-delay:0.1s}
-.orn-2{animation-delay:0.5s}
-.orn-3{animation-delay:0.9s}
-.orn-4{animation-delay:1.3s}
+.orn-2{animation-delay:0.45s}
+.orn-3{animation-delay:0.8s}
+.orn-4{animation-delay:1.15s}
 @keyframes ornamentBlink{
   0%{opacity:0.3}
   100%{opacity:1}
 }
 
-main{position:relative;z-index:15;max-width:760px;margin:auto;padding:22px}
-.card{background:rgba(32,26,50,0.92);backdrop-filter:blur(6px);border:1px solid #49345d;border-radius:20px;padding:20px;margin:18px 0;box-shadow:0 10px 30px rgba(0,0,0,0.4)}
+main{position:relative;z-index:15;max-width:740px;margin:auto;padding:22px}
+.card{background:rgba(32,26,50,0.93);backdrop-filter:blur(6px);border:1px solid #49345d;border-radius:20px;padding:20px;margin:18px 0;box-shadow:0 10px 30px rgba(0,0,0,0.45)}
 .screen{margin:12px auto 28px;text-align:center;background:#f0d9ff;color:#291333;padding:13px;border-radius:10px;font-weight:bold;max-width:520px}
 .legend{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;font-size:13px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px}
@@ -64,11 +72,16 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #80668e;backgr
 #message{margin-top:15px;line-height:1.5}
 footer{position:relative;z-index:15;text-align:center;padding:25px;color:#bbaac9;font-size:12px}
 
+@media(max-width:1260px){
+  main{max-width:650px}
+  .tree-wrap{width:185px;height:290px}
+}
 @media(max-width:1024px){
-  .tree-wrap{width:95px;opacity:0.65}
+  main{max-width:740px}
+  .tree-wrap{width:110px;height:175px;opacity:0.75}
 }
 @media(max-width:640px){
-  .tree-wrap{width:65px;bottom:4px;opacity:0.45}
+  .tree-wrap{width:72px;height:115px;bottom:2px;opacity:0.55}
 }
 @media(max-width:480px){
   .seats{gap:8px}
@@ -79,298 +92,12 @@ footer{position:relative;z-index:15;text-align:center;padding:25px;color:#bbaac9
 <body>
 <canvas id="snow-canvas"></canvas>
 
+<!-- Зүүн талын сүрлэг гацуур -->
 <div class="tree-wrap tree-left" aria-hidden="true">
-  <svg viewBox="0 0 160 220" width="100%" height="100%">
-    <rect x="68" y="182" width="24" height="28" rx="3" fill="#6b4226"/>
-    <polygon points="80,22 25,95 135,95" fill="#1b6b43"/>
-    <polygon points="80,58 18,140 142,140" fill="#155736"/>
-    <polygon points="80,98 10,185 150,185" fill="#0f4429"/>
-    <polygon class="tree-star" points="80,4 85,16 98,16 88,24 92,36 80,28 68,36 72,24 62,16 75,16" fill="#ffd166"/>
-    <circle class="ornament orn-1" cx="65" cy="75" r="5" fill="#ff4d6d"/>
-    <circle class="ornament orn-2" cx="95" cy="82" r="5" fill="#ffd166"/>
-    <circle class="ornament orn-3" cx="50" cy="122" r="5.5" fill="#4cc9f0"/>
-    <circle class="ornament orn-4" cx="82" cy="115" r="5.5" fill="#ff4d6d"/>
-    <circle class="ornament orn-1" cx="110" cy="126" r="5.5" fill="#06d6a0"/>
-    <circle class="ornament orn-2" cx="38" cy="166" r="6" fill="#ffd166"/>
-    <circle class="ornament orn-3" cx="70" cy="160" r="6" fill="#ff4d6d"/>
-    <circle class="ornament orn-4" cx="100" cy="168" r="6" fill="#4cc9f0"/>
-    <circle class="ornament orn-1" cx="124" cy="162" r="6" fill="#ffd166"/>
-  </svg>
-</div>
-
-<div class="tree-wrap tree-right" aria-hidden="true">
-  <svg viewBox="0 0 160 220" width="100%" height="100%">
-    <rect x="68" y="182" width="24" height="28" rx="3" fill="#6b4226"/>
-    <polygon points="80,22 25,95 135,95" fill="#1b6b43"/>
-    <polygon points="80,58 18,140 142,140" fill="#155736"/>
-    <polygon points="80,98 10,185 150,185" fill="#0f4429"/>
-    <polygon class="tree-star" points="80,4 85,16 98,16 88,24 92,36 80,28 68,36 72,24 62,16 75,16" fill="#ffd166"/>
-    <circle class="ornament orn-2" cx="65" cy="75" r="5" fill="#4cc9f0"/>
-    <circle class="ornament orn-3" cx="95" cy="82" r="5" fill="#ff4d6d"/>
-    <circle class="ornament orn-4" cx="50" cy="122" r="5.5" fill="#ffd166"/>
-    <circle class="ornament orn-1" cx="82" cy="115" r="5.5" fill="#06d6a0"/>
-    <circle class="ornament orn-2" cx="110" cy="126" r="5.5" fill="#ff4d6d"/>
-    <circle class="ornament orn-3" cx="38" cy="166" r="6" fill="#4cc9f0"/>
-    <circle class="ornament orn-4" cx="70" cy="160" r="6" fill="#ffd166"/>
-    <circle class="ornament orn-1" cx="100" cy="168" r="6" fill="#ff4d6d"/>
-    <circle class="ornament orn-2" cx="124" cy="162" r="6" fill="#06d6a0"/>
-  </svg>
-</div>
-
-<header>
-  <div class="garland" id="garland" aria-hidden="true"></div>
-  <h1>&#10052; Mongolia-Japan Hospital &#127876;</h1>
-  <p>NEW YEAR QUIZ NIGHT &middot; БАГИЙН ТЭМЦЭЭН</p>
-</header>
-
-<main>
-<section class="card">
-<h2 style="text-align:center">Ширээгээ сонгоорой</h2>
-<div class="legend">
-<span><i class="dot" style="background:#e64ca9"></i>Сул</span>
-<span><i class="dot" style="background:#e4a62b"></i>Хүлээгдэж буй</span>
-<span><i class="dot" style="background:#090909;border:1px solid white"></i>Баталгаажсан</span>
-</div>
-<div class="screen">&#127916; ДЭЛГЭЦ / SCREEN</div>
-<div class="seats" id="seats"></div>
-<p id="loading">Ширээнүүдийг ачаалж байна...</p>
-</section>
-
-<section class="card" id="details">
-<h2 id="selectedTitle">Ширээ</h2>
-<label for="team">Багийн нэр</label>
-<input id="team" maxlength="80" placeholder="Багийн нэрээ оруулна уу">
-<h3>Төлбөр: 100,000&#8366;</h3>
-<p>Төрийн банк</p>
-<p>IBAN: 970034131100100527</p>
-<p>Данс эзэмшигч: Э. Мөнхжин</p>
-<p style="color:#f4c9ef">Захиалга илгээсний дараа админ баталгаажуулна.</p>
-<button class="primary" id="continueBtn" onclick="createBooking()">Үргэлжлүүлэх</button>
-<p id="message" role="status"></p>
-</section>
-</main>
-
-<footer>&#10024; Mongolia-Japan Hospital New Year Quiz Night &#10024;</footer>
-
-<script>
-(function initGarland() {
-  const garland = document.getElementById("garland");
-  const count = Math.min(28, Math.floor(window.innerWidth / 45));
-  for (let i = 0; i < count; i++) {
-    const bulb = document.createElement("span");
-    bulb.className = "bulb";
-    garland.appendChild(bulb);
-  }
-})();
-
-(function initSnow() {
-  const canvas = document.getElementById("snow-canvas");
-  const ctx = canvas.getContext("2d");
-  let width = canvas.width = window.innerWidth;
-  let height = canvas.height = window.innerHeight;
-
-  window.addEventListener("resize", () => {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-  });
-
-  const flakes = Array.from({ length: 65 }, () => ({
-    x: Math.random() * width,
-    y: Math.random() * height,
-    r: Math.random() * 3 + 1.2,
-    speedY: Math.random() * 1.1 + 0.4,
-    speedX: (Math.random() - 0.5) * 0.6,
-    opacity: Math.random() * 0.6 + 0.3
-  }));
-
-  function draw() {
-    ctx.clearRect(0, 0, width, height);
-    for (const f of flakes) {
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255, 255, 255, " + f.opacity + ")";
-      ctx.fill();
-
-      f.y += f.speedY;
-      f.x += f.speedX;
-
-      if (f.y > height) {
-        f.y = -5;
-        f.x = Math.random() * width;
-      }
-      if (f.x > width) f.x = 0;
-      if (f.x < 0) f.x = width;
-    }
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
-const SUPABASE_URL = "https://atgrlmftjfviwmwbxljp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Ne3LYshokaA-Cx5g89Z8cA_i5QItUIe";
-
-const seats = document.getElementById("seats");
-const details = document.getElementById("details");
-const loading = document.getElementById("loading");
-const message = document.getElementById("message");
-const continueBtn = document.getElementById("continueBtn");
-
-let selected = null;
-let bookingInProgress = false;
-
-function buildSeatButton(table) {
-  const b = document.createElement("button");
-  const status = String(table.status || "").toLowerCase();
-
-  b.className = "seat";
-
-  if (status === "pending") {
-    b.classList.add("pending");
-  } else if (status === "confirmed") {
-    b.classList.add("confirmed");
-  }
-
-  const label = document.createElement("span");
-  label.textContent = "ШИРЭЭ " + table.id;
-
-  const small = document.createElement("small");
-
-  if (status === "available") {
-    small.textContent = "СУЛ";
-  } else if (status === "pending") {
-    small.textContent = "ХҮЛЭЭГДЭЖ БУЙ";
-  } else if (status === "confirmed") {
-    small.textContent = "БАТАЛГААЖСАН";
-  } else {
-    small.textContent = "ЗАХИАЛАГДСАН";
-  }
-
-  b.appendChild(label);
-  b.appendChild(small);
-
-  b.disabled = status !== "available";
-
-  b.onclick = () => {
-    selected = table.id;
-    document.getElementById("selectedTitle").textContent =
-      "Ширээ " + table.id;
-
-    details.style.display = "block";
-    message.textContent = "";
-    details.scrollIntoView({ behavior: "smooth" });
-  };
-
-  return b;
-}
-
-async function loadSeats() {
-  loading.textContent = "Ширээнүүдийг ачаалж байна...";
-  seats.innerHTML = "";
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
-
-  try {
-    const response = await fetch(
-      SUPABASE_URL + "/rest/v1/quiz_tables?select=id,status&order=id.asc",
-      {
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + SUPABASE_KEY
-        },
-        signal: controller.signal
-      }
-    );
-
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error("Ширээ ачаалж чадсангүй (" + response.status + "): " + errText);
-    }
-
-    const rows = await response.json();
-
-    if (!Array.isArray(rows) || !rows.length) {
-      loading.textContent = "Ширээ бүртгэгдээгүй байна.";
-      return;
-    }
-
-    rows.slice(0, 15).forEach(table => {
-      seats.appendChild(buildSeatButton(table));
-    });
-
-    loading.textContent = "";
-  } catch (error) {
-    if (error.name === "AbortError") {
-      loading.textContent = "Холболт удааширч хугацаа хэтэрлээ. Хуудсыг дахин ачаална уу.";
-    } else {
-      loading.textContent = error.message || "Ширээ ачаалахад алдаа гарлаа.";
-    }
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-
-async function createBooking() {
-  if (bookingInProgress) return;
-
-  const teamName = document.getElementById("team").value.trim();
-
-  if (!selected) {
-    message.textContent = "Эхлээд ширээгээ сонгоно уу.";
-    return;
-  }
-
-  if (teamName.length < 2 || teamName.length > 80) {
-    message.textContent = "Багийн нэрээ зөв оруулна уу.";
-    return;
-  }
-
-  bookingInProgress = true;
-  continueBtn.disabled = true;
-  continueBtn.textContent = "Захиалж байна...";
-  message.textContent = "";
-
-  try {
-    const response = await fetch(
-      SUPABASE_URL + "/functions/v1/quiz-booking",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY
-        },
-        body: JSON.stringify({
-          tableId: selected,
-          teamName: teamName
-        })
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || "Захиалга амжилтгүй боллоо.");
-    }
-
-    message.textContent =
-      "Захиалга амжилттай бүртгэгдлээ! Админ баталгаажуулна.";
-
-    document.getElementById("team").value = "";
-    selected = null;
-
-    await loadSeats();
-  } catch (error) {
-    message.textContent = "Алдаа: " + error.message;
-    await loadSeats();
-  } finally {
-    bookingInProgress = false;
-    continueBtn.disabled = false;
-    continueBtn.textContent = "Үргэлжлүүлэх";
-  }
-}
-
-loadSeats();
-</script>
-</body>
-</html>
+  <div class="tree-glow"></div>
+  <svg viewBox="0 0 220 340" width="100%" height="100%">
+    <!-- Цасан дов -->
+    <ellipse cx="110" cy="322" rx="98" ry="15" fill="#dce8ff" opacity="0.9"/>
+    <!-- Их бие -->
+    <rect x="96" y="272" width="28" height="42" rx="4" fill="#5c361d"/>
+    <!-- 5 давхар өтгөн
